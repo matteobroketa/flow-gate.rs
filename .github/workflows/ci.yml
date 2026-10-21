@@ -34,13 +34,13 @@ jobs:
 
       - name: Clippy (all features)
         if: matrix.rust == 'stable'
-        run: cargo clippy --workspace --all-features -- -D warnings
+        run: cargo clippy --locked --workspace --all-features -- -D warnings
 
       - name: Test (all features)
-        run: cargo test --workspace --all-features
+        run: cargo test --locked --workspace --all-features
 
       - name: Test (no default features)
-        run: cargo test --workspace --no-default-features
+        run: cargo test --locked --workspace --no-default-features
 
   docs:
     name: docs
@@ -58,7 +58,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Build docs (deny warnings)
-        run: cargo doc --workspace --no-deps
+        run: cargo doc --locked --workspace --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
 
