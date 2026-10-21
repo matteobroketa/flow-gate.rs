@@ -61,6 +61,7 @@ flow-gate-core = { version = "0.1.0", features = ["nalgebra"] }
 **PARSING A GATING-ML DOCUMENT**
 
 ```rust
+use flow_gate_core::Gate;
 use flow_gate_xml::FlowGateDocument;
 
 let xml = std::fs::read_to_string("gates.xml")?;
