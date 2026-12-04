@@ -15,7 +15,7 @@ use indexmap::IndexMap;
 use quick_xml::{
     events::{BytesStart, Event},
     name::{Namespace, ResolveResult},
-    NsReader,
+    NsReader, XmlVersion,
 };
 
 use crate::{
@@ -195,7 +195,7 @@ fn parse_coordinates_block(
             }
             Event::Text(t) => {
                 let text = t
-                    .unescape()
+                    .xml10_content()
                     .map_err(|e| xml_err(reader, source, format!("XML text decode error: {e}")))?;
                 for token in text.split_whitespace() {
                     if let Ok(v) = token.parse::<f64>() {
@@ -401,7 +401,7 @@ fn attrs_map(
     for attr in start.attributes().with_checks(false) {
         let attr =
             attr.map_err(|e| xml_err(reader, source, format!("Invalid XML attribute: {e}")))?;
-        let (resolved_ns, local_name) = reader.resolve_attribute(attr.key);
+        let (resolved_ns, local_name) = reader.resolver().resolve_attribute(attr.key);
         let ns_uri = match resolved_ns {
             ResolveResult::Bound(Namespace(ns)) => Some(String::from_utf8_lossy(ns).to_string()),
             ResolveResult::Unbound => None,
@@ -413,7 +413,7 @@ fn attrs_map(
             }
         };
         let value = attr
-            .decode_and_unescape_value(reader.decoder())
+            .decoded_and_normalized_value(XmlVersion::Implicit1_0, reader.decoder())
             .map_err(|e| xml_err(reader, source, format!("XML attribute decode error: {e}")))?
             .into_owned();
         out.push(AttrRecord {
@@ -691,7 +691,7 @@ fn parse_value_content(reader: &mut NsReader<&[u8]>, source: &str) -> Result<f64
             }
             Event::Text(t) => {
                 let text = t
-                    .unescape()
+                    .xml10_content()
                     .map_err(|e| xml_err(reader, source, format!("XML text decode error: {e}")))?;
                 let trimmed = text.trim();
                 if !trimmed.is_empty() {
