@@ -1,0 +1,14 @@
+# cargo-audit configuration
+# https://docs.rs/cargo-audit/latest/cargo_audit/config/
+
+[advisories]
+# quick-xml 0.39 reaches the tree only through
+#   flow-fcs 0.2.2 -> polars (feature "cloud"/"http") -> object_store 0.13 -> quick-xml 0.39
+# object_store uses it to parse cloud object-store (S3/Azure/GCS) XML responses.
+# flow-gate never uses polars cloud I/O, so that code is not reachable. Our own
+# XML parsing (flow-gate-xml) uses quick-xml 0.41, which is patched.
+# Remove these once flow-fcs/polars/object_store move to quick-xml >= 0.41.
+ignore = [
+    "RUSTSEC-2026-0194", # quick-xml < 0.41.0
+    "RUSTSEC-2026-0195", # quick-xml < 0.41.0
+]
